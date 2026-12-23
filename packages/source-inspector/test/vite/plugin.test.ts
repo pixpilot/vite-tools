@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ResolvedConfig } from 'vite';
-import type { SourceInspectorOptions } from '../src/types.ts';
+import type { SourceInspectorOptions } from '../../src/types.ts';
 import { describe, expect, it } from 'vitest';
-import { sourceInspectorPlugin } from '../src/plugin.ts';
+import { sourceInspectorPlugin } from '../../src/vite/plugin.ts';
 
 type Middleware = (
   request: IncomingMessage,

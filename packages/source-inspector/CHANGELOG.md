@@ -1,4 +1,4 @@
-# @pixpilot/vite-plugin-source-inspector
+# @pixpilot/source-inspector
 
 ## 0.3.1
 

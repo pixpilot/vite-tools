@@ -1,6 +1,4 @@
-export { knownEditors } from './editors.ts';
-export { sourceInspectorPlugin } from './plugin.ts';
-
+export { knownEditors } from '../editors.ts';
 export type {
   EditorCommand,
   EditorOption,
@@ -12,4 +10,6 @@ export type {
   ToggleButtonInset,
   ToggleButtonOptions,
   ToggleButtonPosition,
-} from './types.ts';
+} from '../types.ts';
+
+export { sourceInspectorPlugin } from './plugin.ts';

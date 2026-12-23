@@ -1,12 +1,12 @@
 # Source inspector
 
-Click an element in the running app to open its JSX source in the editor. Package: [packages/vite-plugin-source-inspector](../../../packages/vite-plugin-source-inspector/README.md).
+Click an element in the running app to open its JSX source in the editor. Package: [packages/source-inspector](../../../packages/source-inspector/README.md).
 
 ## Tasks
 
 | Task | Depends on | Status |
 | --- | --- | --- |
-| [rename-and-next-adapter](001-rename-and-next-adapter.md) | none | todo |
+| [rename-and-next-adapter](001-rename-and-next-adapter.md) | none | done |
 
 ## Decisions
 

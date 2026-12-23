@@ -1,26 +1,21 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import type { ResolvedOptions } from './options.ts';
-import type { SourceInspectorOptions } from './types.ts';
-import { spawn } from 'node:child_process';
+import type { ResolvedOptions } from '../options.ts';
+import type { SourceInspectorOptions } from '../types.ts';
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { buildSpawnPlan } from './editors.ts';
-import { instrument } from './instrument.ts';
-import { matchesFilter, resolveOptions } from './options.ts';
+import { instrumentFile } from '../instrument-file.ts';
+import { openInEditor } from '../open-in-editor.ts';
+import { resolveOptions } from '../options.ts';
+import { toPosix } from '../paths.ts';
 
 const defaultVitePort = 5173;
-const shellUnsafePattern = /["$&'();<>`|]/u;
+const noContent = 204;
 
 /** Source layout first, then the layout of a bundled `dist`. */
-const clientCandidates = ['./client/runtime.ts', './client/runtime.js', './runtime.js'];
-
-function toPosix(filePath: string): string {
-  return filePath.replaceAll('\\', '/');
-}
+const clientCandidates = ['../client/runtime.ts', './client/runtime.js'];
 
 /** Ids arrive with Vite's `?import`/`?t=` suffixes attached. */
 function stripQuery(id: string): string {
@@ -29,14 +24,6 @@ function stripQuery(id: string): string {
 
 function isClientRequest(options: ResolvedOptions | undefined, id: string): boolean {
   return options !== undefined && stripQuery(id) === options.clientUrl;
-}
-
-/** Returns the root-relative posix path, or `null` when the file sits outside the root. */
-function toRootRelative(root: string, filePath: string): string | null {
-  const relativePath = relative(root, filePath);
-  if (relativePath === '' || relativePath.startsWith('..') || isAbsolute(relativePath))
-    return null;
-  return relativePath.split(sep).join('/');
 }
 
 function readClientSource(): { code: string; isTypeScript: boolean } {
@@ -79,65 +66,6 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
     console.warn(`[source-inspector] ${message}`, detail ?? '');
   };
 
-  const openInEditor = (request: IncomingMessage, response: ServerResponse) => {
-    if (options === undefined) return;
-
-    const url = new URL(request.url ?? '', options.origin);
-    const file = url.searchParams.get('file');
-    const line = Number(url.searchParams.get('line'));
-    const column = Number(url.searchParams.get('column'));
-    const resolvedFile = file === null ? '' : resolve(root, file);
-
-    if (
-      file === null ||
-      toRootRelative(root, resolvedFile) === null ||
-      !Number.isInteger(line) ||
-      !Number.isInteger(column)
-    ) {
-      console.warn('[source-inspector] rejected editor request', { file, line, column });
-      response.statusCode = 400;
-      response.end();
-      return;
-    }
-
-    // `.cmd` shims on Windows are only spawnable through a shell, which means the
-    // arguments are re-parsed — refuse anything that could break out of them.
-    const useShell = process.platform === 'win32';
-    if (useShell && shellUnsafePattern.test(resolvedFile)) {
-      console.warn(
-        '[source-inspector] refusing to open a path with shell metacharacters',
-        file,
-      );
-      response.statusCode = 400;
-      response.end();
-      return;
-    }
-
-    const plan = buildSpawnPlan(
-      options.editor,
-      { file: resolvedFile, line, column },
-      process.platform,
-    );
-    log('opening editor', [plan.command, ...plan.args].join(' '));
-
-    const child = spawn(plan.command, plan.args, {
-      detached: true,
-      stdio: 'ignore',
-      windowsVerbatimArguments: plan.windowsVerbatimArguments,
-    });
-    child.on('error', (error) => {
-      console.error(
-        `[source-inspector] failed to launch "${options?.editor.command}"`,
-        error,
-      );
-    });
-    child.unref();
-
-    allowCors(response);
-    response.statusCode = 204;
-    response.end();
-  };
-
   return {
     name: 'source-inspector',
     // `@vitejs/plugin-react` and friends compile JSX away in a `pre` transform, so the
@@ -174,7 +102,7 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
       server.middlewares.use(`${resolved.endpoint}/open`, (request, response, next) => {
         if (request.method === 'OPTIONS') {
           allowCors(response);
-          response.statusCode = 204;
+          response.statusCode = noContent;
           response.end();
           return;
         }
@@ -184,7 +112,15 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
           return;
         }
 
-        openInEditor(request, response);
+        const { searchParams } = new URL(request.url ?? '', resolved.origin);
+        const status = openInEditor(searchParams, {
+          root,
+          editor: resolved.editor,
+          verbose: resolved.verbose,
+        });
+        if (status === noContent) allowCors(response);
+        response.statusCode = status;
+        response.end();
       });
     },
 
@@ -216,23 +152,10 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
       if (!options.extensions.some((extension) => filePath.endsWith(extension)))
         return null;
 
-      const relativePath = toRootRelative(root, filePath);
-      if (relativePath === null) return null;
-      if (
-        !matchesFilter(relativePath, options.include) ||
-        matchesFilter(relativePath, options.exclude)
-      ) {
-        return null;
-      }
-
-      const instrumented = instrument(code, {
-        filePath,
-        relativePath,
-        attribute: options.attribute,
-      });
+      const instrumented = instrumentFile(code, filePath, { ...options, root });
       if (instrumented === null) return null;
 
-      log('instrumented', relativePath);
+      log('instrumented', filePath);
       return { code: instrumented, map: null };
     },
   };

@@ -51,6 +51,60 @@ describe('instrument', () => {
     expect(output).toContain('<>');
   });
 
+  it('leaves named fragments alone but still walks their children', () => {
+    const code =
+      'export const App = () => <Fragment key="a"><React.Fragment><b /></React.Fragment></Fragment>;';
+    const output = run(code) ?? '';
+
+    expect(output).toContain('<Fragment key="a"><React.Fragment><b ');
+    expect(attributesOf(output)).toHaveLength(1);
+  });
+
+  it('returns null when the only JSX is a fragment', () => {
+    expect(run('export const App = () => <Fragment>hi</Fragment>;')).toBeNull();
+  });
+
+  it('changes nothing but the attributes, so every line stays where it was', () => {
+    const code = [
+      "'use client';",
+      '',
+      '// A comment, then a blank line.',
+      '',
+      'export function App() {',
+      '  return (',
+      '    <Tabs',
+      '      icon={<Icon />} // trailing comment',
+      '    >',
+      '',
+      '      <List<string> items={[]} />',
+      '      <a>1 &gt; 0</a>',
+      '    </Tabs>',
+      '  );',
+      '}',
+      '',
+    ].join('\n');
+    const output = run(code) ?? '';
+
+    expect(attributesOf(output)).toHaveLength(4);
+    expect(output.replaceAll(new RegExp(` ${attribute}="[^"]*"`, 'gu'), '')).toBe(code);
+  });
+
+  it('places the attribute after a spread, which could otherwise override it', () => {
+    expect(run('export const App = (props) => <div {...props} />;')).toContain(
+      `<div {...props} ${attribute}="src/App.tsx:1:31" />`,
+    );
+  });
+
+  it('escapes characters that end or alter a JSX string', () => {
+    const output = instrument('export const App = () => <div />;', {
+      filePath: '/project/src/a&b".tsx',
+      relativePath: 'src/a&b".tsx',
+      attribute,
+    });
+
+    expect(output).toContain(`${attribute}="src/a&amp;b&quot;.tsx:1:26"`);
+  });
+
   it('does not add a second attribute when one is already present', () => {
     const code = `export const App = () => <div ${attribute}="kept:1:1" />;`;
 

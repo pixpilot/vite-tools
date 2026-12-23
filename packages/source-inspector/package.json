@@ -1,38 +1,71 @@
 {
-  "name": "@pixpilot/vite-plugin-source-inspector",
+  "name": "@pixpilot/source-inspector",
   "type": "module",
   "version": "0.3.1",
   "packageManager": "pnpm@10.34.5",
-  "description": "A Vite plugin that lets you inspect source locations and open them in your editor.",
+  "description": "Click an element in the running app to open its JSX source in your editor. For Vite and Next.js.",
   "author": "Mo Doaie <m.doaie@hotmail.com>",
   "license": "MIT",
-  "homepage": "https://github.com/pixpilot/vite-tools",
+  "homepage": "https://github.com/pixpilot/vite-tools/tree/main/packages/source-inspector#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/pixpilot/vite-tools.git",
-    "directory": "packages/vite-plugin-source-inspector"
+    "directory": "packages/source-inspector"
   },
   "bugs": {
     "url": "https://github.com/pixpilot/vite-tools/issues"
   },
-  "keywords": [],
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "nextjs",
+    "turbopack",
+    "react",
+    "jsx",
+    "source-inspector",
+    "click-to-source",
+    "devtools"
+  ],
   "sideEffects": false,
-  "exports": "./src/index.ts",
+  "exports": {
+    "./vite": "./src/vite/index.ts",
+    "./next": "./src/next/index.ts",
+    "./next/client": "./src/next/client.ts",
+    "./next/loader": "./src/next/loader.ts",
+    "./next/route": "./src/next/route.ts"
+  },
   "files": [
     "dist"
   ],
   "publishConfig": {
     "access": "public",
     "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js",
-        "require": "./dist/index.cjs"
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "import": "./dist/vite.js",
+        "require": "./dist/vite.cjs"
+      },
+      "./next": {
+        "types": "./dist/next.d.ts",
+        "import": "./dist/next.js",
+        "require": "./dist/next.cjs"
+      },
+      "./next/client": {
+        "types": "./dist/next/client.d.ts",
+        "import": "./dist/next/client.js",
+        "require": "./dist/next/client.cjs"
+      },
+      "./next/loader": {
+        "types": "./dist/next/loader.d.ts",
+        "import": "./dist/next/loader.js",
+        "require": "./dist/next/loader.cjs"
+      },
+      "./next/route": {
+        "types": "./dist/next/route.d.ts",
+        "import": "./dist/next/route.js",
+        "require": "./dist/next/route.cjs"
       }
-    },
-    "main": "./dist/index.cjs",
-    "module": "./dist/index.js",
-    "types": "./dist/index.d.ts"
+    }
   },
   "scripts": {
     "prepublishOnly": "pnpm run clean && pnpm run build",
@@ -50,8 +83,21 @@
     "format": "prettier --check . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "peerDependencies": {
+    "next": ">=16.0.0",
+    "react": ">=19.0.0",
     "typescript": "^5.0.0 || ^6.0.0",
     "vite": "catalog:dev"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@internal/eslint-config": "workspace:*",
@@ -60,11 +106,16 @@
     "@internal/tsdown-config": "workspace:*",
     "@internal/vitest-config": "workspace:*",
     "@types/node": "catalog:dev",
+    "@types/react": "catalog:dev",
+    "@types/react-dom": "catalog:dev",
     "@vitest/coverage-v8": "catalog:dev",
     "@vitest/ui": "catalog:dev",
     "eslint": "catalog:dev",
     "jsdom": "catalog:dev",
+    "next": "catalog:dev",
     "prettier": "catalog:dev",
+    "react": "catalog:dev",
+    "react-dom": "catalog:dev",
     "tsdown": "catalog:dev",
     "typescript": "catalog:dev",
     "vite": "catalog:dev",

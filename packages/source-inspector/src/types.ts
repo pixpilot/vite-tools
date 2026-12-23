@@ -74,36 +74,10 @@ export interface HighlightOptions {
   showLabel?: boolean;
 }
 
-export interface SourceInspectorOptions {
-  /**
-   * Turn the plugin on. Defaults to `true` during `vite serve` and `false` for builds —
-   * instrumentation is a development-only concern.
-   */
-  enabled?: boolean;
-  /**
-   * Only instrument files whose path matches. Strings are treated as path prefixes
-   * relative to the Vite root. @default ['src']
-   */
-  include?: (RegExp | string)[];
-  /** Skip files whose path matches. Strings are path prefixes relative to the Vite root. */
-  exclude?: (RegExp | string)[];
-  /** File extensions to instrument. @default ['.jsx', '.tsx'] */
-  extensions?: string[];
+/** Options of the browser half, shared by the Vite plugin and the Next component. */
+export interface InspectorClientOptions {
   /** DOM attribute holding the source location. @default 'data-source-inspector-file' */
   attribute?: string;
-  /** Base path of the plugin's dev-server routes. @default '/__source-inspector' */
-  endpoint?: string;
-  /** Dev-server port the client calls. Defaults to the resolved Vite server port. */
-  port?: number;
-  /** Dev-server host the client calls. @default 'localhost' */
-  host?: string;
-  /** Full origin the client calls. Wins over `host`/`port`. */
-  serverOrigin?: string;
-  /**
-   * Editor to open files in. Defaults to `$SOURCE_INSPECTOR_EDITOR`, then `$EDITOR`,
-   * then `'code'`.
-   */
-  editor?: EditorOption;
   /**
    * Modifiers held to inspect while inspect mode is off. Pass `false` to require the
    * toggle. @default ['alt', 'shift']
@@ -127,6 +101,37 @@ export interface SourceInspectorOptions {
   exitAfterClick?: boolean;
   /** Appearance of the hover highlight. */
   highlight?: HighlightOptions;
+}
+
+/** Options of the Vite plugin. */
+export interface SourceInspectorOptions extends InspectorClientOptions {
+  /**
+   * Turn the plugin on. Defaults to `true` during `vite serve` and `false` for builds —
+   * instrumentation is a development-only concern.
+   */
+  enabled?: boolean;
+  /**
+   * Only instrument files whose path matches. Strings are treated as path prefixes
+   * relative to the Vite root. @default ['src']
+   */
+  include?: (RegExp | string)[];
+  /** Skip files whose path matches. Strings are path prefixes relative to the Vite root. */
+  exclude?: (RegExp | string)[];
+  /** File extensions to instrument. @default ['.jsx', '.tsx'] */
+  extensions?: string[];
+  /** Base path of the plugin's dev-server routes. @default '/__source-inspector' */
+  endpoint?: string;
+  /** Dev-server port the client calls. Defaults to the resolved Vite server port. */
+  port?: number;
+  /** Dev-server host the client calls. @default 'localhost' */
+  host?: string;
+  /** Full origin the client calls. Wins over `host`/`port`. */
+  serverOrigin?: string;
+  /**
+   * Editor to open files in. Defaults to `$SOURCE_INSPECTOR_EDITOR`, then `$EDITOR`,
+   * then `'code'`.
+   */
+  editor?: EditorOption;
   /**
    * Which HTML entry points get the client injected. A `RegExp` or predicate receives the
    * HTML file path. @default true

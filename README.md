@@ -35,9 +35,9 @@ pnpm run gen:package
 
 ## 📦 Packages
 
-### [vite-plugin-source-inspector](./packages/vite-plugin-source-inspector/README.md)
+### [source-inspector](./packages/source-inspector/README.md)
 
-A Vite plugin that lets you inspect source locations and open them in your editor.
+Click an element in the running app to open its JSX source in your editor. For Vite and Next.js.
 
 
 ## 🚢 Releases
