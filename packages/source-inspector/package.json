@@ -1,7 +1,7 @@
 {
   "name": "@pixpilot/source-inspector",
   "type": "module",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "packageManager": "pnpm@10.34.5",
   "description": "Click an element in the running app to open its JSX source in your editor. For Vite and Next.js.",
   "author": "Mo Doaie <m.doaie@hotmail.com>",
