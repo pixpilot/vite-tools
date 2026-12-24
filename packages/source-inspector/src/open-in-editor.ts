@@ -5,7 +5,8 @@ import process from 'node:process';
 import { buildSpawnPlan } from './editors.ts';
 import { toRootRelative } from './paths.ts';
 
-const shellUnsafePattern = /["$&'();<>`|]/u;
+/** Parentheses are allowed: Next route groups use them, and `quoteForCmd` quotes them. */
+const shellUnsafePattern = /["$&';<>`|]/u;
 const noContent = 204;
 const badRequest = 400;
 

@@ -2,19 +2,26 @@ import type { NextConfig } from 'next';
 import type { SourceInspectorLoaderOptions } from './loader.ts';
 import process from 'node:process';
 import { defaultAttribute } from '../client/options.ts';
-import { defaultExtensions } from '../options.ts';
+import { defaultExtensions, resolveRoot } from '../options.ts';
 import { serializeFilters } from './filters.ts';
+import { shareRoot } from './shared-root.ts';
 
 export type { SourceInspectorProps } from './client.ts';
 export type { OpenRouteOptions } from './route.ts';
 
 export interface NextSourceInspectorOptions {
   /**
+   * Folder whose files are instrumented and may be opened, relative to the app folder.
+   * Point it at the repository (`'../..'`) to reach the other packages of a monorepo.
+   * Defaults to the app folder.
+   */
+  root?: string;
+  /**
    * Only instrument files whose path matches. Strings are treated as path prefixes
-   * relative to the app folder. Defaults to every file in the app folder.
+   * relative to `root`. Defaults to every file under it.
    */
   include?: (RegExp | string)[];
-  /** Skip files whose path matches. Strings are path prefixes relative to the app folder. */
+  /** Skip files whose path matches. Strings are path prefixes relative to `root`. */
   exclude?: (RegExp | string)[];
   /** File extensions to instrument. @default ['.jsx', '.tsx'] */
   extensions?: string[];
@@ -46,8 +53,11 @@ export function withSourceInspector(
 ): NextConfig {
   if (process.env.NODE_ENV !== 'development') return nextConfig;
 
+  const root = resolveRoot(process.cwd(), options.root);
+  shareRoot(root);
+
   const loaderOptions = {
-    root: process.cwd(),
+    root,
     include: serializeFilters(options.include ?? ['']),
     exclude: serializeFilters(options.exclude ?? []),
     attribute: options.attribute ?? defaultAttribute,

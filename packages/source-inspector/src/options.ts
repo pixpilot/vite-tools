@@ -1,5 +1,6 @@
 import type { ClientOptions } from './client/types.ts';
 import type { EditorCommand, EditorOption, SourceInspectorOptions } from './types.ts';
+import { resolve } from 'node:path';
 import process from 'node:process';
 import { defaultAttribute, resolveClientOptions } from './client/options.ts';
 import { resolveEditor } from './editors.ts';
@@ -14,6 +15,7 @@ export interface ResolveContext {
 }
 
 export interface ResolvedOptions {
+  root: string;
   include: (RegExp | string)[];
   exclude: (RegExp | string)[];
   extensions: string[];
@@ -37,6 +39,11 @@ export function resolveEditorOption(editor: EditorOption | undefined): EditorCom
   return resolveEditor(
     editor ?? readEnv('SOURCE_INSPECTOR_EDITOR') ?? readEnv('EDITOR') ?? 'code',
   );
+}
+
+/** The root option, relative to the app folder unless absolute. Defaults to that folder. */
+export function resolveRoot(appFolder: string, root: string | undefined): string {
+  return root === undefined ? appFolder : resolve(appFolder, root);
 }
 
 function normalizePrefix(prefix: string): string {
@@ -85,7 +92,9 @@ export function resolveOptions(
   const attribute = options.attribute ?? defaultAttribute;
 
   return {
-    include: options.include ?? ['src'],
+    root: resolveRoot(context.root, options.root),
+    // With a wider root the app's own `src` is no longer at the top of it.
+    include: options.include ?? (options.root === undefined ? ['src'] : ['']),
     exclude: options.exclude ?? [],
     extensions: options.extensions ?? defaultExtensions,
     attribute,

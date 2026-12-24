@@ -10,8 +10,8 @@ export interface InstrumentFileContext {
 }
 
 /**
- * Instruments a file if it sits under the root and passes the filters. Returns `null` when
- * the file has to be left as it is.
+ * Instruments a file if it sits under the root, outside `node_modules`, and passes the
+ * filters. Returns `null` when the file has to be left as it is.
  */
 export function instrumentFile(
   code: string,
@@ -21,6 +21,7 @@ export function instrumentFile(
   const relativePath = toRootRelative(context.root, filePath);
   if (
     relativePath === null ||
+    toPosix(filePath).includes('/node_modules/') ||
     !matchesFilter(relativePath, context.include) ||
     matchesFilter(relativePath, context.exclude)
   ) {

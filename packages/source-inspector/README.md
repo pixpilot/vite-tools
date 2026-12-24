@@ -71,6 +71,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 Hold <kbd>Alt</kbd> + <kbd>Shift</kbd> and click an element. Or click the round **Inspect
 source** button first, then the element; <kbd>Esc</kbd> leaves inspect mode.
 
+## Monorepos
+
+Only files in the app folder can be clicked by default. To reach the other packages of a
+monorepo, set `root` to the repository, relative to the app folder:
+
+```ts
+// vite.config.ts
+sourceInspectorPlugin({ root: '../..' });
+```
+
+```ts
+// next.config.ts
+export default withSourceInspector(nextConfig, { root: '../..' });
+```
+
+- This works for packages the app imports as source (`.tsx`). A package it imports as built
+  output (`dist`) has no JSX left to point at.
+- `include` and `exclude` are then relative to `root`, and `include` defaults to every file
+  under it. `node_modules` is always skipped.
+- The dev server may open any file under `root` in your editor.
+
 ## Options
 
 Files open with the `code` command (VS Code) unless the `editor` option,
@@ -89,7 +110,8 @@ sourceInspectorPlugin({
 });
 ```
 
-`.jsx` and `.tsx` files under `src` are instrumented by default. The plugin runs only while
+`.jsx` and `.tsx` files under `src` are instrumented by default, or under `root` when it is
+set (see [Monorepos](#monorepos)). The plugin runs only while
 serving; set `enabled: true` to run it elsewhere.
 
 ### Next.js options
@@ -98,7 +120,7 @@ The same options, split over the three files:
 
 | File                                   | Options                                                                                                                      |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `withSourceInspector(config, options)` | `include`, `exclude`, `extensions`, `attribute`                                                                              |
+| `withSourceInspector(config, options)` | `root`, `include`, `exclude`, `extensions`, `attribute`                                                                      |
 | `createOpenRoute(options)`             | `editor`, `verbose`                                                                                                          |
 | `<SourceInspector />`                  | `hotkey`, `toggleButton`, `highlight`, `defaultEnabled`, `persist`, `escapeToExit`, `exitAfterClick`, `attribute`, `openUrl` |
 
@@ -109,8 +131,7 @@ import { createOpenRoute } from '@pixpilot/source-inspector/next/route';
 export const POST = createOpenRoute({ editor: 'cursor' });
 ```
 
-- `include` defaults to every file in the app folder. Files outside it, such as other
-  packages of a monorepo, are not instrumented.
+- `include` defaults to every file in the app folder, or under `root` when it is set.
 - Set `openUrl` when the route lives at another path or the app has a `basePath`.
 - A custom `attribute` has to be passed to both `withSourceInspector` and `<SourceInspector />`.
 - `next dev --webpack` is not supported.

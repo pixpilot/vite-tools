@@ -66,11 +66,12 @@ export interface SpawnPlan {
 }
 
 /**
- * `cmd.exe` splits the line it is handed on whitespace, so every part has to carry its
- * own quotes. A quote inside an argument is doubled, the way `cmd` expects it.
+ * `cmd.exe` splits the line it is handed on whitespace and gives parentheses a meaning, so
+ * every part has to carry its own quotes. A quote inside an argument is doubled, the way
+ * `cmd` expects it.
  */
 function quoteForCmd(argument: string): string {
-  if (!/[\s"]/u.test(argument)) return argument;
+  if (!/[\s"()]/u.test(argument)) return argument;
   return `"${argument.replaceAll('"', '""')}"`;
 }
 

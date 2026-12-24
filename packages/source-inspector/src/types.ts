@@ -111,11 +111,17 @@ export interface SourceInspectorOptions extends InspectorClientOptions {
    */
   enabled?: boolean;
   /**
+   * Folder whose files are instrumented and may be opened, relative to the Vite root.
+   * Point it at the repository (`'../..'`) to reach the other packages of a monorepo.
+   * Defaults to the Vite root.
+   */
+  root?: string;
+  /**
    * Only instrument files whose path matches. Strings are treated as path prefixes
-   * relative to the Vite root. @default ['src']
+   * relative to `root`. Defaults to `['src']`, or to every file when `root` is set.
    */
   include?: (RegExp | string)[];
-  /** Skip files whose path matches. Strings are path prefixes relative to the Vite root. */
+  /** Skip files whose path matches. Strings are path prefixes relative to `root`. */
   exclude?: (RegExp | string)[];
   /** File extensions to instrument. @default ['.jsx', '.tsx'] */
   extensions?: string[];

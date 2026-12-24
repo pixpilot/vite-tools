@@ -53,7 +53,7 @@ Webpack (`next dev --webpack`) is out of scope unless the same loader works ther
 
 ## Consumers to update
 
-After `@pixpilot/source-inspector` is published (the user does these):
+After `@pixpilot/source-inspector` is published (the user does these). In an app that imports sibling packages as source, also set [`root`](../../../packages/source-inspector/README.md#monorepos), e.g. `root: '../..'`:
 
 - **npm:** `npm deprecate @pixpilot/vite-plugin-source-inspector "Renamed to @pixpilot/source-inspector"`.
 - **stackforge**
@@ -82,7 +82,7 @@ After `@pixpilot/source-inspector` is published (the user does these):
 **Risks before production**
 
 - `next build` without dev dependencies: the layout and route import the package, so it must be installed then. Fixed: README says to use a regular dependency there.
-- Monorepo packages outside the app folder are not instrumented, in Next or Vite. Open (untracked): the task limits it to the root; next: a `root` option if you want to inspect shared UI packages.
+- Monorepo packages outside the app folder are not instrumented, in Next or Vite. Moved to [monorepo-root](002-monorepo-root.md).
 
 **Needs you**
 

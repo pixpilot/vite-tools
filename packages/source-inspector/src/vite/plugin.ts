@@ -3,7 +3,6 @@ import type { Plugin } from 'vite';
 import type { ResolvedOptions } from '../options.ts';
 import type { SourceInspectorOptions } from '../types.ts';
 import { existsSync, readFileSync } from 'node:fs';
-import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { instrumentFile } from '../instrument-file.ts';
@@ -58,7 +57,6 @@ function allowCors(response: ServerResponse): void {
 }
 
 export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}): Plugin {
-  let root = process.cwd();
   let options: ResolvedOptions | undefined;
 
   const log = (message: string, detail?: unknown) => {
@@ -74,12 +72,15 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
     apply: (_config, env) => userOptions.enabled ?? env.command === 'serve',
 
     configResolved(config) {
-      root = config.root;
       options = resolveOptions(userOptions, {
         root: config.root,
         port: config.server.port ?? defaultVitePort,
       });
-      log('enabled', { root, origin: options.origin, editor: options.editor });
+      log('enabled', {
+        root: options.root,
+        origin: options.origin,
+        editor: options.editor,
+      });
     },
 
     // The client is a module like any other rather than a middleware response, so Vite
@@ -114,7 +115,7 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
 
         const { searchParams } = new URL(request.url ?? '', resolved.origin);
         const status = openInEditor(searchParams, {
-          root,
+          root: resolved.root,
           editor: resolved.editor,
           verbose: resolved.verbose,
         });
@@ -152,7 +153,7 @@ export function sourceInspectorPlugin(userOptions: SourceInspectorOptions = {}):
       if (!options.extensions.some((extension) => filePath.endsWith(extension)))
         return null;
 
-      const instrumented = instrumentFile(code, filePath, { ...options, root });
+      const instrumented = instrumentFile(code, filePath, options);
       if (instrumented === null) return null;
 
       log('instrumented', filePath);

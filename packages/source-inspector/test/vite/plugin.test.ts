@@ -130,6 +130,18 @@ describe('sourceInspectorPlugin', () => {
 
       expect(transform(component, '/elsewhere/src/App.tsx')).toBeNull();
     });
+
+    it('reaches sibling packages through a wider root, but not node_modules', () => {
+      const { transform } = createPlugin({ root: '..' });
+
+      expect(transform(component, '/packages/ui/Button.tsx')?.code).toContain(
+        'data-source-inspector-file="packages/ui/Button.tsx:1:26"',
+      );
+      expect(transform(component, `${root}/src/App.tsx`)?.code).toContain(
+        'data-source-inspector-file="project/src/App.tsx:1:26"',
+      );
+      expect(transform(component, '/node_modules/kit/Button.tsx')).toBeNull();
+    });
   });
 
   describe('transformIndexHtml', () => {

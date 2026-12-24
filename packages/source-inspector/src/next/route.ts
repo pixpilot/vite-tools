@@ -1,6 +1,7 @@
 import type { EditorOption } from '../types.ts';
 import { openInEditor } from '../open-in-editor.ts';
 import { resolveEditorOption } from '../options.ts';
+import { readSharedRoot } from './shared-root.ts';
 
 const forbidden = 403;
 const notFound = 404;
@@ -40,7 +41,7 @@ export function createOpenRoute(
 
     const status = openInEditor(new URL(request.url).searchParams, {
       // eslint-disable-next-line node/prefer-global/process
-      root: process.cwd(),
+      root: readSharedRoot() ?? process.cwd(),
       editor: resolveEditorOption(options.editor),
       verbose: options.verbose ?? false,
     });

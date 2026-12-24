@@ -1,7 +1,9 @@
 import type { NextConfig } from 'next';
+import { resolve } from 'node:path';
 import process from 'node:process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withSourceInspector } from '../../src/next/index.ts';
+import { readSharedRoot } from '../../src/next/shared-root.ts';
 
 function inspectorRule(options: Record<string, unknown> = {}) {
   return {
@@ -55,6 +57,16 @@ describe('withSourceInspector', () => {
     expect(config.turbopack?.root).toBe('/repo');
     expect(config.turbopack?.rules?.['*.svg']).toBe(existing);
     expect(config.turbopack?.rules?.['*.tsx']).toStrictEqual([inspectorRule(), existing]);
+  });
+
+  it('resolves the root from the app folder and shares it with the open route', () => {
+    const root = resolve(process.cwd(), '../..');
+
+    expect(withSourceInspector({}, { root: '../..' }).turbopack?.rules).toStrictEqual({
+      '*.jsx': [inspectorRule({ root })],
+      '*.tsx': [inspectorRule({ root })],
+    });
+    expect(readSharedRoot()).toBe(root);
   });
 
   it('passes the options to the loader as plain values', () => {

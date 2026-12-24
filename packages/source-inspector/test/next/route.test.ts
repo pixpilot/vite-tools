@@ -1,7 +1,10 @@
 import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 import process from 'node:process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withSourceInspector } from '../../src/next/index.ts';
 import { createOpenRoute, POST } from '../../src/next/route.ts';
+import { shareRoot } from '../../src/next/shared-root.ts';
 
 vi.mock('node:child_process', () => ({
   spawn: vi.fn(() => ({ on: vi.fn(), unref: vi.fn() })),
@@ -35,6 +38,7 @@ describe('open route', () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     setPlatform(platform);
+    shareRoot(process.cwd());
   });
 
   it('launches the configured editor at the location', () => {
@@ -67,6 +71,30 @@ describe('open route', () => {
   ])('rejects %s', (_case, query) => {
     expect(open(query)).toBe(400);
     expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it('opens files under the root set in the Next config, and nothing above it', () => {
+    setPlatform('linux');
+    withSourceInspector({}, { root: '../..' });
+
+    expect(open('file=packages/ui/button.tsx&line=3&column=5')).toBe(204);
+    expect(spawn).toHaveBeenCalledWith(
+      expect.any(String),
+      ['--goto', `${resolve(process.cwd(), '../../packages/ui/button.tsx')}:3:5`],
+      expect.anything(),
+    );
+    expect(open('file=../secrets.txt&line=1&column=1')).toBe(400);
+  });
+
+  it('opens a file in a route group on Windows, with its path quoted', () => {
+    setPlatform('win32');
+
+    expect(open('file=app/(shop)/page.tsx&line=3&column=5')).toBe(204);
+    expect(spawn).toHaveBeenCalledWith(
+      expect.any(String),
+      ['/d', '/s', '/c', expect.stringMatching(/ "[^"]*\(shop\)[^"]*:3:5""$/u)],
+      expect.objectContaining({ windowsVerbatimArguments: true }),
+    );
   });
 
   it('rejects shell metacharacters on Windows', () => {

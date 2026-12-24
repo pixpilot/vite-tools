@@ -1,4 +1,5 @@
 import type { SourceInspectorOptions } from '../src/types.ts';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { matchesFilter, resolveOptions } from '../src/options.ts';
 
@@ -16,6 +17,23 @@ describe('resolveOptions', () => {
     expect(resolved.client.hotkey).toStrictEqual(['alt', 'shift']);
     expect(resolved.client.button.show).toBe(true);
     expect(resolved.client.exitAfterClick).toBe(true);
+  });
+
+  it('keeps the app folder as the root unless told otherwise', () => {
+    expect(resolveOptions({}, context).root).toBe('/project');
+  });
+
+  it('resolves a custom root from the app folder and then includes every file', () => {
+    const resolved = resolveOptions(
+      { root: '../..' },
+      { root: '/repo/apps/web', port: 1 },
+    );
+
+    expect(resolved.root).toBe(resolve('/repo'));
+    expect(resolved.include).toStrictEqual(['']);
+    expect(
+      resolveOptions({ root: '..', include: ['ui'] }, context).include,
+    ).toStrictEqual(['ui']);
   });
 
   it('can be told to stay in inspect mode after opening a file', () => {

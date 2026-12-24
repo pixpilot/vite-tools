@@ -1,6 +1,5 @@
 import type { SerializedFilter } from './filters.ts';
 import { instrumentFile } from '../instrument-file.ts';
-import { toPosix } from '../paths.ts';
 import { deserializeFilters } from './filters.ts';
 
 // A type alias, not an interface: Turbopack's option type needs the index signature that
@@ -21,8 +20,6 @@ export interface LoaderContext {
 
 /** Turbopack loader that adds the source locations before the JSX is compiled away. */
 export default function sourceInspectorLoader(this: LoaderContext, code: string): string {
-  if (toPosix(this.resourcePath).includes('/node_modules/')) return code;
-
   const { attribute, exclude, include, root } = this.getOptions();
   return (
     instrumentFile(code, this.resourcePath, {
