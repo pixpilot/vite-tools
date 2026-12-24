@@ -1,5 +1,17 @@
 # @pixpilot/source-inspector
 
+## 2.0.0
+
+### Major Changes
+
+- rename package and add Next.js adapter
+
+### Minor Changes
+
+- add `root` option for monorepos
+- - Add a `root` option to `sourceInspectorPlugin` and `withSourceInspector`, to inspect the other packages of a monorepo.
+  - Open files whose path contains parentheses on Windows, such as Next route groups.
+
 ## 1.0.0
 
 ### Major Changes
